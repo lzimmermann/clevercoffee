@@ -877,8 +877,6 @@ void wiFiSetup() {
 #endif
     }
 
-
-
     wm.setHostname(hostname);
 
     if (wm.autoConnect(hostname, pass)) {
@@ -896,9 +894,6 @@ void wiFiSetup() {
         String macaddr5 = number2string(mac[5]);
         String completemac = macaddr0 + macaddr1 + macaddr2 + macaddr3 + macaddr4 + macaddr5;
         LOGF(DEBUG, "MAC-ADDRESS: %s", completemac.c_str());
-
-
-
     }
     else {
         LOG(INFO, "WiFi connection timed out...");

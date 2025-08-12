@@ -93,7 +93,6 @@ String getTempString() {
     return jsonTemps;
 }
 
-
 // proper modulo function (% is remainder, so will return negatives)
 int mod(int a, int b) {
     int r = a % b;

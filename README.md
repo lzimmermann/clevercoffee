@@ -4,7 +4,7 @@
 <div align="center">
 <img src="https://img.shields.io/github/actions/workflow/status/rancilio-pid/clevercoffee/main.yml?branch=master">
 <img src="https://img.shields.io/github/last-commit/rancilio-pid/clevercoffee/master"><br>
-<a href='https://ko-fi.com/clevercoffee' target='_blank'><img height='35' style='border:0px;height:46px;' src='https://az743702.vo.msecnd.net/cdn/kofi3.png?v=0' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+<a href="https://ko-fi.com/clevercoffee" target="_blank" style="color: black; text-decoration: none;">Buy Me a Coffee at ko-fi.com</a>
 </div>
 
 # About
@@ -32,9 +32,8 @@ We recommend you have a look at the manual before starting a build, you can find
 ## Chat and Support
 You will find more information, discussions, and support on our [Discord](https://discord.gg/Kq5RFznuU4) server.
 If you want to be part of the project and help with development of hardware, software and documentation you will also find the right channels there.
-**Please keep in mind that we only can give support for our own pcbs. We will not help with any hardware solutions that are not based on our own pcbs.**
-**Please do not offer any kind of pcb derivatives of our design or own developments without contacting us before.
-This can cause a ban on our discord server.**
+**Please keep in mind that we primarily give support for our own pcbs. We may not be able to help with any hardware solutions that are not based on our own pcbs.**
+**Please do not offer any kind of pcb derivatives of our design or own developments without contacting us before.**
 
 Video tutorial on how to flash the firmware (a little outdated but mostly still valid):<br>
 https://youtu.be/KZPjisOEcQ4
