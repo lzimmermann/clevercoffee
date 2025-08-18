@@ -220,8 +220,9 @@ double brewPIDDelay = BREW_PID_DELAY; // Time PID will be disabled after brew st
 uint8_t standbyModeOn = 0;
 double standbyModeTime = STANDBY_MODE_TIME;
 
-int  standbyModeStart =  STANDBY_MODE_START;
-int standbyModeEnd = STANDBY_MODE_END;
+double  standbyModeStart =  STANDBY_MODE_START;
+double standbyModeEnd = STANDBY_MODE_END;
+
 
 #include "standby.h"
 
@@ -272,8 +273,8 @@ SysPara<double> sysParaSteamSetpoint(&steamSetpoint, STEAM_SETPOINT_MIN, STEAM_S
 SysPara<double> sysParaTargetBrewWeight(&targetBrewWeight, TARGET_BREW_WEIGHT_MIN, TARGET_BREW_WEIGHT_MAX, STO_ITEM_TARGET_BREW_WEIGHT);
 SysPara<uint8_t> sysParaStandbyModeOn(&standbyModeOn, 0, 1, STO_ITEM_STANDBY_MODE_ON);
 SysPara<double> sysParaStandbyModeTime(&standbyModeTime, STANDBY_MODE_TIME_MIN, STANDBY_MODE_TIME_MAX, STO_ITEM_STANDBY_MODE_TIME);
-SysPara<int> sysParaStandbyModeStart(&standbyModeStart, 0, 23, STO_ITEM_STANDBY_MODE_START);
-SysPara<int> sysParaStandbyModeEnd(&standbyModeEnd, 0, 23, STO_ITEM_STANDBY_MODE_END);
+SysPara<double> sysParaStandbyModeStart(&standbyModeStart, STANDBY_MODE_START_END_MIN, STANDBY_MODE_START_END_MAX, STO_ITEM_STANDBY_MODE_START);
+SysPara<double> sysParaStandbyModeEnd(&standbyModeEnd, STANDBY_MODE_START_END_MIN, STANDBY_MODE_START_END_MAX, STO_ITEM_STANDBY_MODE_END);
 SysPara<float> sysParaScaleCalibration(&scaleCalibration, -100000, 100000, STO_ITEM_SCALE_CALIBRATION_FACTOR);
 SysPara<float> sysParaScale2Calibration(&scale2Calibration, -100000, 100000, STO_ITEM_SCALE2_CALIBRATION_FACTOR);
 SysPara<float> sysParaScaleKnownWeight(&scaleKnownWeight, 0, 2000, STO_ITEM_SCALE_KNOWN_WEIGHT);
@@ -317,6 +318,7 @@ enum SectionNames {
     sDisplaySection,
     sMaintenanceSection,
     sPowerSection,
+    sCustomLarszSection,
     sOtherSection
 };
 
@@ -1249,29 +1251,6 @@ void setup() {
 
 
 
-    editableVars["STANDBY_MODE_START"] = {.displayName = F("Start Hour Standby Timer"),
-                                       .hasHelpText = true,
-                                       .helpText = F("Only go into standby mode if the current time is after this hour.  "),
-                                       .type = kDouble,
-                                       .section = sPowerSection,
-                                       .position = 41,
-                                       .show = [] { return true; },
-                                       .minValue = 0,
-                                       .maxValue = 23,
-                                       .ptr = (void*)&standbyModeStart};
-
-
-    editableVars["STANDBY_MODE_END"] = {.displayName = F("End Hour Standby Timer"),
-                                       .hasHelpText = true,
-                                       .helpText = F("Only go into standby mode if the current time is before this hour.  "),
-                                       .type = kDouble,
-                                       .section = sPowerSection,
-                                       .position = 42,
-                                       .show = [] { return true; },
-                                       .minValue = 0,
-                                       .maxValue = 23,
-                                       .ptr = (void*)&standbyModeEnd};
-
 
 
     editableVars["BREWCONTROL"] = {.displayName = F("Enable Brew Control"),
@@ -1392,6 +1371,37 @@ void setup() {
         .displayName = F("Version"), .hasHelpText = false, .helpText = "", .type = kCString, .section = sOtherSection, .position = 40, .show = [] { return false; }, .minValue = 0, .maxValue = 1, .ptr = (void*)sysVersion};
     // when adding parameters, set EDITABLE_VARS_LEN to max of .position
 
+
+
+
+
+    editableVars["STANDBY_MODE_START"] = {.displayName = F("Start Hour Standby Timer"),
+                                       .hasHelpText = true,
+                                       .helpText = F("Only go into standby mode if the current time is after this hour.  "),
+                                       .type = kDouble,
+                                       .section = sCustomLarszSection,
+                                       .position = 41,
+                                       .show = [] { return true; },
+                                       .minValue = 0,
+                                       .maxValue = 23,
+                                       .ptr = (void*)&standbyModeStart};
+
+
+    editableVars["STANDBY_MODE_END"] = {.displayName = F("End Hour Standby Timer"),
+                                       .hasHelpText = true,
+                                       .helpText = F("Only go into standby mode if the current time is before this hour.  "),
+                                       .type = kDouble,
+                                       .section = sCustomLarszSection,
+                                       .position = 42,
+                                       .show = [] { return true; },
+                                       .minValue = 0,
+                                       .maxValue = 23,
+                                       .ptr = (void*)&standbyModeEnd};
+
+
+
+
+
 #if (FEATURE_PRESSURESENSOR == 1)
     Wire.begin();
 #endif
@@ -1409,6 +1419,8 @@ void setup() {
     mqttVars["aggIMax"] = [] { return &editableVars.at("PID_I_MAX"); };
     mqttVars["steamKp"] = [] { return &editableVars.at("STEAM_KP"); };
     mqttVars["standbyModeOn"] = [] { return &editableVars.at("STANDBY_MODE_ON"); };
+    mqttVars["standbyModeStart"] = [] { return &editableVars.at("STANDBY_MODE_START"); };
+    mqttVars["standbyModeEnd"] = [] { return &editableVars.at("STANDBY_MODE_END"); };
     mqttVars["aggbKp"] = [] { return &editableVars.at("PID_BD_KP"); };
     mqttVars["aggbTn"] = [] { return &editableVars.at("PID_BD_TN"); };
     mqttVars["aggbTv"] = [] { return &editableVars.at("PID_BD_TV"); };

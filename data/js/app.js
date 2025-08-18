@@ -80,7 +80,8 @@ const vueApp = Vue.createApp({
                 4: 'Scale Parameters',
                 5: 'Display Settings',
                 6: 'Maintenance',
-                7: 'Power Settings'
+                7: 'Power Settings',
+                8: 'Custom Larsz'
             }
 
             return sectionNames[sectionId]

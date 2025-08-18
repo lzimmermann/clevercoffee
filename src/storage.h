@@ -98,10 +98,10 @@ typedef struct __attribute__((packed)) {
         uint8_t freeToUse8[2];
         double pidTvBd;
         uint8_t freeToUse9[2];
-        double freeToUse10;
+        double standbyModeStart;
         double brewPIDDelaySec;
         uint8_t freeToUse11;
-        double freeToUse12;
+        double standbyModeEnd;
         uint8_t wifiCredentialsSaved;
         uint8_t pidUsePonM;
         double pidKpStart;
@@ -135,10 +135,10 @@ static const sto_data_t itemDefaults PROGMEM = {
     {0xFF, 0xFF},                                                                                                                   // reserved (maybe for structure version)
     AGGTN,                                                                                                                          // STO_ITEM_PID_TN_REGULAR
     0,                                                                                                                              // STO_ITEM_PID_ON
-    0xFF,                                                                                                                           // free to use
+    STANDBY_MODE_END,                                                                                                               // STO_ITEM_STANDBY_MODE_END
     AGGTV,                                                                                                                          // STO_ITEM_PID_TV_REGULAR
     AGGIMAX,                                                                                                                        // STO_ITEM_PID_I_MAX_REGULAR
-    0xFF,                                                                                                                           // free to use
+    STANDBY_MODE_START,                                                                                                             // STO_ITEM_STANDBY_MODE_START
     SETPOINT,                                                                                                                       // STO_ITEM_BREW_SETPOINT
     TEMPOFFSET,                                                                                                                     // STO_ITEM_BREW_TEMP_OFFSET
     0xFF,                                                                                                                           // free to use
@@ -182,7 +182,7 @@ static const sto_data_t itemDefaults PROGMEM = {
     FEATURE_FULLSCREEN_MANUAL_FLUSH_TIMER,                                                                                          // STO_ITEM_FEATURE_FULLSCREEN_BREW_TIMER
     POST_BREW_TIMER_DURATION,                                                                                                       // STO_ITEM_SHOT_TIMER_DISPLAY_DELAY
     FEATURE_HEATING_LOGO,                                                                                                           // STO_ITEM_FEATURE_HEATING_LOGO
-    FEATURE_PID_OFF_LOGO,                                                                                                           // STO_ITEM_FEATURE_PID_OFF_LOGO
+    FEATURE_PID_OFF_LOGO                                                                                                           // STO_ITEM_FEATURE_PID_OFF_LOGO
 };
 
 /**
@@ -323,6 +323,16 @@ static inline int32_t getItemAddr(sto_item_id_t itemId, uint16_t* maxItemSize = 
         case STO_ITEM_STANDBY_MODE_TIME:
             addr = offsetof(sto_data_t, standbyModeTime);
             size = STRUCT_MEMBER_SIZE(sto_data_t, standbyModeTime);
+            break;
+
+        case STO_ITEM_STANDBY_MODE_START:
+            addr = offsetof(sto_data_t, standbyModeStart);
+            size = STRUCT_MEMBER_SIZE(sto_data_t, standbyModeStart);
+            break;
+
+        case STO_ITEM_STANDBY_MODE_END:
+            addr = offsetof(sto_data_t, standbyModeEnd);
+            size = STRUCT_MEMBER_SIZE(sto_data_t, standbyModeEnd);
             break;
 
         case STO_ITEM_SCALE_CALIBRATION_FACTOR:
