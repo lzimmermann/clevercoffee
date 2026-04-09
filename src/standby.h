@@ -5,98 +5,74 @@
  */
 
 #pragma once
-#include <time.h>
-#include <userConfig.h>
 
-#define TIME_TO_DISPLAY_OFF 180
+#define TIME_TO_DISPLAY_OFF        10
+#define TIME_TO_DISPLAY_OFF_MILLIS (TIME_TO_DISPLAY_OFF * 60 * 1000)
 
-unsigned long standbyModeStartTimeMillis = millis();
-unsigned long standbyModeRemainingTimeMillis = standbyModeTime * 60 * 1000;
-unsigned long standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF * 60 * 1000;
-unsigned long lastStandbyTimeMillis = standbyModeStartTimeMillis;
-unsigned long timeSinceStandbyMillis = 0;
+inline unsigned long standbyModeStartTimeMillis = millis();
+inline unsigned long standbyModeRemainingTimeMillis = static_cast<long>(standbyModeTime) * 60 * 1000;
+inline unsigned long standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF_MILLIS;
+inline unsigned long lastStandbyTimeMillis = standbyModeStartTimeMillis;
+inline unsigned long timeSinceStandbyMillis = 0;
+
+inline unsigned long getStandbyTimeoutMillis() {
+    return static_cast<unsigned long>(standbyModeTime * 60 * 1000);
+}
 
 /**
  * @brief Decrements the remaining standby time every second, counting down from the configured duration
  */
-void updateStandbyTimer(void) {
+inline void updateStandbyTimer() {
+    if (!standbyModeOn) {
+        return;
+    }
 
-    unsigned long currentTime = millis();
- time_t now = time(nullptr);
-    struct tm* t = localtime(&now);
-    int hour = t->tm_hour;
+    const unsigned long currentTime = millis();
 
+    // Update every second since last update
+    if (currentTime - lastStandbyTimeMillis >= 1000) {
+        lastStandbyTimeMillis = currentTime;
 
-  bool insideStandbyTime;
-        if ((currentTime % 6000) != 0) {return; }
+        if (standbyModeRemainingTimeMillis != 0) {
+            const unsigned long standbyModeTimeMillis = getStandbyTimeoutMillis();
+            const unsigned long elapsedTime = currentTime - standbyModeStartTimeMillis;
 
-        if (standbyModeOn == 0) {
-            LOG(INFO, "Standby mode is off, skipping standby timer update.");
-            return;
-        }
+            if (standbyModeTimeMillis > elapsedTime) {
+                standbyModeRemainingTimeMillis = standbyModeTimeMillis - elapsedTime;
 
-
-    if (CONNECTMODE==1) {
-            if (currentTime < standbyModeStartTimeMillis) {
-            LOG(INFO, "Current time is less than standby start time, resetting standby timer.");
-            resetStandbyTimer();
-            return;
-        }
-// Check if we are in standby time
-        if (standbyModeStart <= standbyModeEnd) {
-                insideStandbyTime = (hour >= standbyModeStart && hour < standbyModeEnd);
-                } else {
-                    insideStandbyTime = (hour >= standbyModeStart || hour < standbyModeEnd);
+                if (elapsedTime % 60000 < 1000) {
+                    LOGF(INFO, "Standby time remaining: %i minutes", (standbyModeRemainingTimeMillis / 60000) + 1);
                 }
-
-            if (!insideStandbyTime && ((currentTime % 60000) == 0)) {
-                LOGF(INFO, "updateStandbyTimer: Standby time %i not in Standby hours STANDBY_TIMER_START_HOUR:%i STANDBY_TIMER_END_HOUR:%i",hour, standbyModeStart, standbyModeEnd);
-                resetStandbyTimer();
-                return;
-        }
-    }
-
-
-    if ((standbyModeRemainingTimeMillis != 0) && ((currentTime % 1000) == 0) && (currentTime != lastStandbyTimeMillis)) {
-        unsigned long standbyModeTimeMillis = standbyModeTime * 60 * 1000;
-        long elapsedTime = currentTime - standbyModeStartTimeMillis;
-        lastStandbyTimeMillis = currentTime;
-
-        if (standbyModeTimeMillis > elapsedTime) {
-            standbyModeRemainingTimeMillis = standbyModeTimeMillis - elapsedTime;
-
-            if ((currentTime % 60000) == 0) {
-                LOGF(INFO, "Standby time remaining: %i minutes", standbyModeRemainingTimeMillis / 60000);
+            }
+            else {
+                standbyModeRemainingTimeMillis = 0;
+                LOG(INFO, "Entering standby mode...");
             }
         }
-        else {
-            standbyModeRemainingTimeMillis = 0;
-            LOG(INFO, "Entering standby mode...");
-        }
-    }
-    else if ((standbyModeRemainingTimeDisplayOffMillis != 0) && ((currentTime % 1000) == 0) && (currentTime != lastStandbyTimeMillis)) {
-        unsigned long standbyModeTimeMillis = (standbyModeTime * 60 * 1000) + (TIME_TO_DISPLAY_OFF * 60 * 1000);
-        long elapsedTime = currentTime - standbyModeStartTimeMillis;
-        lastStandbyTimeMillis = currentTime;
+        else if (standbyModeRemainingTimeDisplayOffMillis != 0) {
+            const unsigned long standbyModeTimeMillis = getStandbyTimeoutMillis() + TIME_TO_DISPLAY_OFF_MILLIS;
+            const unsigned long elapsedTime = currentTime - standbyModeStartTimeMillis;
 
-        if (standbyModeTimeMillis > elapsedTime) {
-            standbyModeRemainingTimeDisplayOffMillis = standbyModeTimeMillis - elapsedTime;
+            if (standbyModeTimeMillis > elapsedTime) {
+                standbyModeRemainingTimeDisplayOffMillis = standbyModeTimeMillis - elapsedTime;
 
-            if ((currentTime % 60000) == 0) {
-                LOGF(INFO, "Standby time until display is turned off: %i minutes", standbyModeRemainingTimeDisplayOffMillis / 60000);
+                if (elapsedTime % 60000 < 1000) {
+                    LOGF(INFO, "Standby time until display is turned off: %i minutes", (standbyModeRemainingTimeDisplayOffMillis / 60000) + 1);
+                }
             }
-        }
-        else {
-            standbyModeRemainingTimeDisplayOffMillis = 0;
-            LOG(INFO, "Turning off display...");
+            else {
+                standbyModeRemainingTimeDisplayOffMillis = 0;
+                LOG(INFO, "Turning off display...");
+            }
         }
     }
 }
 
-void resetStandbyTimer(void) {
-    standbyModeRemainingTimeMillis = standbyModeTime * 60 * 1000;
-    standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF * 60 * 1000;
+inline void resetStandbyTimer(const MachineState state) {
+    standbyModeRemainingTimeMillis = getStandbyTimeoutMillis();
+    standbyModeRemainingTimeDisplayOffMillis = TIME_TO_DISPLAY_OFF_MILLIS;
     standbyModeStartTimeMillis = millis();
 
-    LOGF(INFO, "Resetting standby timer to %i minutes", (int)standbyModeTime);
+    LOGF(INFO, "Resetting standby timer to %i minutes", static_cast<int>(standbyModeTime));
+    LOGF(DEBUG, "New machine state: %s", machinestateEnumToString(state));
 }
